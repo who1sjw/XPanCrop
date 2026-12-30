@@ -7,6 +7,7 @@
 ---
 
 **XPanCrop** is a lightweight, native macOS darkroom cropping tool built with SwiftUI, AppKit, CoreImage, and Apple's native RAW decoding engine (`CIRAWFilter` / `ImageIO`). Designed for photographers who love the cinematic **65:24 (2.708:1)** panoramic framing of the Hasselblad XPan / Fujifilm TX-1, it supports mainstream photo formats as well as full-resolution camera RAW files with smooth, interactive crop adjustment.
+<img width="2434" height="1550" alt="CleanShot 2026-12-30 at 21 19 08@2x" src="https://github.com/user-attachments/assets/e77415c9-4753-419c-a370-1caeb167dfdd" />
 
 ## Features
 
