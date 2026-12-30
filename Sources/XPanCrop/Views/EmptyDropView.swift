@@ -2,9 +2,11 @@ import SwiftUI
 
 struct EmptyDropView: View {
     let isTargeted: Bool
+    let language: AppLanguage
     let onOpen: () -> Void
 
     private let accentColor = Color(red: 0.95, green: 0.68, blue: 0.22)
+    private var l10n: L10n { L10n(lang: language) }
 
     var body: some View {
         ZStack {
@@ -38,21 +40,21 @@ struct EmptyDropView: View {
                 }
 
                 VStack(spacing: 8) {
-                    Text("将照片拖放到此处，或点击导入")
+                    Text(l10n.dropPromptTitle)
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.white.opacity(0.92))
 
-                    Text("原生支持 JPG · HEIC · PNG · TIFF 以及主流相机 RAW（DNG / ARW / CR2 / CR3 / NEF / RAF / ORF / RW2 / 3FR 等）")
+                    Text(l10n.dropPromptSubtitle)
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.5))
                         .multilineTextAlignment(.center)
-                        .frame(maxWidth: 460)
+                        .frame(maxWidth: 480)
                 }
 
                 Button(action: onOpen) {
                     HStack(spacing: 8) {
                         Image(systemName: "photo.on.rectangle.angled")
-                        Text("选择照片或文件夹")
+                        Text(l10n.selectPhotosOrFolder)
                             .fontWeight(.semibold)
                     }
                     .padding(.horizontal, 20)
@@ -63,9 +65,9 @@ struct EmptyDropView: View {
                 .foregroundStyle(.black)
 
                 HStack(spacing: 20) {
-                    featureHint(icon: "crop", text: "自由拖动与缩放裁切范围")
-                    featureHint(icon: "camera.aperture", text: "无损全分辨率 RAW 解码")
-                    featureHint(icon: "square.stack.3d.up", text: "支持多图与批量导出")
+                    featureHint(icon: "crop", text: l10n.hintDragCrop)
+                    featureHint(icon: "camera.aperture", text: l10n.hintRawDecode)
+                    featureHint(icon: "square.stack.3d.up", text: l10n.hintBatchExport)
                 }
                 .padding(.top, 10)
             }

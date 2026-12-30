@@ -27,6 +27,8 @@
   - Export to **JPEG** (adjustable quality), **PNG**, **16-bit TIFF (LZW)**, or **HEIC**.
   - Optional EXIF & color profile preservation (`Display P3` / `sRGB`) and optional **Darkroom Black** or **Gallery White** matte border.
   - Drag & drop multiple photos or an entire folder, adjust each photo independently via the bottom filmstrip, and batch-export all at once.
+- **Bilingual UI (English / 简体中文)**
+  - Automatically matches macOS system language on first launch, with an instant **`中文 / EN`** switcher in the toolbar and menu bar (persisted across launches, no restart required).
 
 ## Requirements
 
@@ -74,6 +76,7 @@ XPanCrop/
 │   ├── Models/
 │   │   ├── AspectRatioPreset.swift
 │   │   ├── CropState.swift        # Normalized crop math, handle resizing & straightening
+│   │   ├── Localization.swift     # Instant EN / 简体中文 bilingual UI strings
 │   │   ├── PhotoItem.swift
 │   │   └── AppViewModel.swift
 │   ├── Services/

@@ -186,6 +186,20 @@ struct CropMathTests {
         #expect(FileManager.default.fileExists(atPath: tiffOutURL.path))
     }
 
+    @Test("中英文双语本地化覆盖检查")
+    func bilingualLocalizationStrings() {
+        let zh = L10n(lang: .zhHans)
+        let en = L10n(lang: .en)
+
+        #expect(zh.xpanTitle != en.xpanTitle)
+        #expect(zh.exportCurrentPhoto != en.exportCurrentPhoto)
+        #expect(zh.dropPromptTitle != en.dropPromptTitle)
+        #expect(AspectRatioPreset.free.displayName(in: .zhHans) == "自由比例")
+        #expect(AspectRatioPreset.free.displayName(in: .en) == "Freeform")
+        #expect(GridOverlayMode.thirds.displayName(in: .en) == "Rule of Thirds")
+        #expect(FrameBorderStyle.blackMatte.displayName(in: .en) == "Black Matte")
+    }
+
     // MARK: - Helpers
 
     private func writeQuadrantJPEG(width: Int, height: Int, orientation: Int, to url: URL) throws {

@@ -76,7 +76,7 @@ struct FilmstripView: View {
                                         .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                                         .foregroundStyle(.white.opacity(0.2))
                                 )
-                            Text("添加")
+                            Text(viewModel.l10n.addShort)
                                 .font(.system(size: 10))
                                 .foregroundStyle(.white.opacity(0.45))
                         }

@@ -11,6 +11,9 @@ struct ToastMessage: Equatable, Identifiable {
 
 @MainActor
 final class AppViewModel: ObservableObject {
+    @Published var language: AppLanguage = AppLanguage.initial {
+        didSet { language.persist() }
+    }
     @Published var photos: [PhotoItem] = []
     @Published var selectedPhotoID: UUID?
     @Published var gridMode: GridOverlayMode = .thirds
@@ -22,6 +25,8 @@ final class AppViewModel: ObservableObject {
     @Published var exportProgress: Double = 0
     @Published var isDropTargeted: Bool = false
     @Published var toast: ToastMessage?
+
+    var l10n: L10n { L10n(lang: language) }
 
     private var toastDismissTask: Task<Void, Never>?
 
@@ -64,7 +69,7 @@ final class AppViewModel: ObservableObject {
 
     func openPhotosPanel() {
         let panel = NSOpenPanel()
-        panel.title = "选择要裁切的照片（支持 JPG / RAW / HEIC / PNG / TIFF）"
+        panel.title = l10n.openPanelTitle
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
@@ -78,12 +83,12 @@ final class AppViewModel: ObservableObject {
     func loadURLs(_ urls: [URL]) {
         let expanded = Self.expandImageURLs(from: urls)
         guard !expanded.isEmpty else {
-            showToast("未找到支持的照片格式（支持 JPG、RAW、HEIC、PNG、TIFF 等）", isError: true)
+            showToast(l10n.noSupportedFilesToast, isError: true)
             return
         }
 
         isLoading = true
-        loadingStatus = "正在解码照片 (0/\(expanded.count))..."
+        loadingStatus = l10n.loadingProgress(0, expanded.count)
 
         Task {
             var loadedCount = 0
@@ -97,7 +102,7 @@ final class AppViewModel: ObservableObject {
                     continue
                 }
 
-                loadingStatus = "正在解码 \(url.lastPathComponent) (\(index + 1)/\(expanded.count))..."
+                loadingStatus = l10n.loadingProgress(index + 1, expanded.count, fileName: url.lastPathComponent)
                 do {
                     let item = try await ImageLoader.shared.loadPhoto(from: url, defaultPreset: .xpan)
                     photos.append(item)
@@ -115,9 +120,9 @@ final class AppViewModel: ObservableObject {
 
             if !failedNames.isEmpty {
                 let sample = failedNames.prefix(2).joined(separator: ", ")
-                showToast("部分文件无法读取：\(sample)", isError: true)
+                showToast(l10n.partialLoadFailedToast(sample), isError: true)
             } else if expanded.count > 1 {
-                showToast("已载入 \(loadedCount) 张照片，默认套用 XPan 65:24 画幅")
+                showToast(l10n.loadedMultipleToast(loadedCount))
             }
         }
     }
@@ -242,7 +247,7 @@ final class AppViewModel: ObservableObject {
     func exportCurrentPhoto() {
         guard let photo = currentPhoto else { return }
         let panel = NSSavePanel()
-        panel.title = "导出裁切后的照片"
+        panel.title = l10n.savePanelTitle
         panel.canCreateDirectories = true
         panel.nameFieldStringValue = ImageExporter.suggestedFilename(
             for: photo.url,
@@ -275,10 +280,10 @@ final class AppViewModel: ObservableObject {
                     )
                     isExporting = false
                     exportProgress = 1.0
-                    showToast("导出成功：\(destURL.lastPathComponent)（\(Int(outSize.width)) × \(Int(outSize.height)) px）")
+                    showToast(l10n.exportSuccessToast(fileName: destURL.lastPathComponent, width: Int(outSize.width), height: Int(outSize.height)))
                 } catch {
                     isExporting = false
-                    showToast("导出失败：\(error.localizedDescription)", isError: true)
+                    showToast(l10n.exportFailedToast(error.localizedDescription), isError: true)
                 }
             }
         }
@@ -287,8 +292,8 @@ final class AppViewModel: ObservableObject {
     func batchExportAllPhotos() {
         guard !photos.isEmpty else { return }
         let panel = NSOpenPanel()
-        panel.title = "选择批量导出目标文件夹"
-        panel.prompt = "导出到此文件夹"
+        panel.title = l10n.batchFolderTitle
+        panel.prompt = l10n.batchFolderPrompt
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -326,9 +331,9 @@ final class AppViewModel: ObservableObject {
                 }
                 isExporting = false
                 if failed == 0 {
-                    showToast("批量导出完成：共 \(succeeded) 张照片已保存至「\(folderURL.lastPathComponent)」")
+                    showToast(l10n.batchExportSuccessToast(count: succeeded, folderName: folderURL.lastPathComponent))
                 } else {
-                    showToast("批量导出完成：成功 \(succeeded) 张，失败 \(failed) 张", isError: true)
+                    showToast(l10n.batchExportPartialToast(succeeded: succeeded, failed: failed), isError: true)
                 }
             }
         }

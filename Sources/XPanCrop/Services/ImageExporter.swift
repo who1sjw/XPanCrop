@@ -11,11 +11,16 @@ enum ImageExportError: LocalizedError {
     case writeFailed(String)
 
     var errorDescription: String? {
+        let isZH = AppLanguage.initial == .zhHans
         switch self {
-        case .loadFailed(let msg): return "读取原图失败：\(msg)"
-        case .renderFailed: return "渲染裁切图像失败"
-        case .destinationFailed(let path): return "无法创建目标文件：\(path)"
-        case .writeFailed(let path): return "写入文件失败：\(path)"
+        case .loadFailed(let msg):
+            return isZH ? "读取原图失败：\(msg)" : "Failed to read original photo: \(msg)"
+        case .renderFailed:
+            return isZH ? "渲染裁切图像失败" : "Failed to render cropped image"
+        case .destinationFailed(let path):
+            return isZH ? "无法创建目标文件：\(path)" : "Failed to create destination file: \(path)"
+        case .writeFailed(let path):
+            return isZH ? "写入文件失败：\(path)" : "Failed to write output file: \(path)"
         }
     }
 }

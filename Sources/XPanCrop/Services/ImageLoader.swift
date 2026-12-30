@@ -67,11 +67,12 @@ enum ImageLoaderError: LocalizedError {
     case failedToDecode(String)
 
     var errorDescription: String? {
+        let isZH = AppLanguage.initial == .zhHans
         switch self {
         case .unsupportedFormat(let name):
-            return "不支持的文件格式：\(name)"
+            return isZH ? "不支持的文件格式：\(name)" : "Unsupported file format: \(name)"
         case .failedToDecode(let name):
-            return "无法解码照片文件：\(name)"
+            return isZH ? "无法解码照片文件：\(name)" : "Failed to decode photo: \(name)"
         }
     }
 }

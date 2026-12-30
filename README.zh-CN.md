@@ -27,6 +27,8 @@
   - 支持导出 **JPEG**（可调压缩画质）、**PNG**、**TIFF 16-bit（LZW 无损）**、**HEIC**。
   - 可选保留原始 EXIF 元数据与色彩配置（`Display P3` / `sRGB`），支持添加**暗房黑边**或**画廊白边**装裱。
   - 支持一次拖入多张照片或整个文件夹，通过底部胶片条逐张调整裁切范围后一键批量导出。
+- **内置中英文双语切换（简体中文 / English）**
+  - 首次启动自动跟随 macOS 系统语言，顶部工具栏与菜单栏均支持一键实时切换 **`中文 / EN`**，自动记住偏好且无需重启应用。
 
 ## 运行环境
 
@@ -74,6 +76,7 @@ XPanCrop/
 │   ├── Models/
 │   │   ├── AspectRatioPreset.swift
 │   │   ├── CropState.swift        # 归一化裁切数学、控制点缩放与水平校正
+│   │   ├── Localization.swift     # 内置中英文双语实时切换文本表
 │   │   ├── PhotoItem.swift
 │   │   └── AppViewModel.swift
 │   ├── Services/

@@ -19,7 +19,8 @@ struct ContentView: View {
                                 photo: photo,
                                 cropState: cropBinding,
                                 gridMode: viewModel.gridMode,
-                                isPreviewingClean: viewModel.isPreviewingClean
+                                isPreviewingClean: viewModel.isPreviewingClean,
+                                language: viewModel.language
                             )
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -39,7 +40,7 @@ struct ContentView: View {
                         )
                     }
                 } else {
-                    EmptyDropView(isTargeted: viewModel.isDropTargeted) {
+                    EmptyDropView(isTargeted: viewModel.isDropTargeted, language: viewModel.language) {
                         viewModel.openPhotosPanel()
                     }
                 }
@@ -55,14 +56,14 @@ struct ContentView: View {
                                 .progressViewStyle(.linear)
                                 .frame(width: 200)
                                 .tint(accentColor)
-                            Text("正在以原图全分辨率导出...")
+                            Text(viewModel.l10n.exportingFullRes)
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(.white)
                         } else {
                             ProgressView()
                                 .controlSize(.regular)
                                 .tint(accentColor)
-                            Text(viewModel.loadingStatus.isEmpty ? "正在载入照片..." : viewModel.loadingStatus)
+                            Text(viewModel.loadingStatus.isEmpty ? viewModel.l10n.loadingPhotosFallback : viewModel.loadingStatus)
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(.white)
                         }
@@ -135,6 +136,31 @@ struct ContentView: View {
 
             Spacer()
 
+            // Instant Bilingual Switcher (中文 / EN)
+            HStack(spacing: 2) {
+                ForEach(AppLanguage.allCases) { lang in
+                    let isSelected = viewModel.language == lang
+                    Button {
+                        viewModel.language = lang
+                    } label: {
+                        Text(lang.shortLabel)
+                            .font(.system(size: 11, weight: isSelected ? .semibold : .regular))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3.5)
+                            .background(
+                                isSelected ? accentColor.opacity(0.24) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 4.5)
+                            )
+                            .foregroundStyle(isSelected ? accentColor : .white.opacity(0.6))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(2)
+            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.white.opacity(0.09), lineWidth: 1))
+            .help(viewModel.l10n.switchLanguageHelp)
+
             if viewModel.currentPhoto != nil {
                 // Clean preview toggle
                 Button {
@@ -142,7 +168,7 @@ struct ContentView: View {
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: viewModel.isPreviewingClean ? "eye.fill" : "eye")
-                        Text(viewModel.isPreviewingClean ? "退出预览" : "成片预览")
+                        Text(viewModel.isPreviewingClean ? viewModel.l10n.exitPreview : viewModel.l10n.cleanPreview)
                     }
                     .font(.system(size: 12, weight: .medium))
                     .padding(.horizontal, 10)
@@ -158,7 +184,7 @@ struct ContentView: View {
                     .foregroundStyle(viewModel.isPreviewingClean ? accentColor : .white.opacity(0.88))
                 }
                 .buttonStyle(.plain)
-                .help("隐藏遮罩与控制点，查看最终裁切成片效果 (空格键)")
+                .help(viewModel.l10n.cleanPreviewHelp)
             }
 
             Button {
@@ -166,7 +192,7 @@ struct ContentView: View {
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "plus.rectangle.on.folder")
-                    Text("导入照片")
+                    Text(viewModel.l10n.importPhotos)
                 }
                 .font(.system(size: 12, weight: .medium))
                 .padding(.horizontal, 10)
@@ -183,7 +209,7 @@ struct ContentView: View {
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "square.and.arrow.up")
-                        Text("导出")
+                        Text(viewModel.l10n.exportShort)
                     }
                     .font(.system(size: 12, weight: .semibold))
                     .padding(.horizontal, 12)

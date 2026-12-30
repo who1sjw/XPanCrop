@@ -13,6 +13,7 @@ struct CropCanvasView: View {
     @Binding var cropState: CropState
     let gridMode: GridOverlayMode
     let isPreviewingClean: Bool
+    let language: AppLanguage
 
     @StateObject private var interaction = CropDragInteraction()
 
@@ -326,7 +327,7 @@ struct CropCanvasView: View {
         let pillX = max(110, min(canvasSize.width - 110, cropRect.midX))
 
         return HStack(spacing: 6) {
-            Text(cropState.preset.displayName)
+            Text(cropState.preset.displayName(in: language))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color(red: 0.95, green: 0.68, blue: 0.22))
             Text(cropState.preset.badgeText)

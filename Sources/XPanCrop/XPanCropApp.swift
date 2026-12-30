@@ -55,40 +55,40 @@ struct XPanCropApp: App {
         .defaultSize(width: 1220, height: 780)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("导入照片...") {
+                Button(viewModel.l10n.menuImportPhotos) {
                     viewModel.openPhotosPanel()
                 }
                 .keyboardShortcut("o", modifiers: .command)
 
                 Divider()
 
-                Button("导出当前照片...") {
+                Button(viewModel.l10n.menuExportCurrent) {
                     viewModel.exportCurrentPhoto()
                 }
                 .keyboardShortcut("e", modifiers: .command)
                 .disabled(viewModel.currentPhoto == nil)
 
-                Button("批量导出全部照片...") {
+                Button(viewModel.l10n.menuBatchExport) {
                     viewModel.batchExportAllPhotos()
                 }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .disabled(viewModel.photos.isEmpty)
             }
 
-            CommandMenu("裁切") {
-                Button("XPan 65:24 宽幅") {
+            CommandMenu(viewModel.l10n.menuCrop) {
+                Button(viewModel.l10n.menuXPanHorizontal) {
                     viewModel.setPreset(.xpan)
                 }
                 .keyboardShortcut("1", modifiers: .command)
                 .disabled(viewModel.currentPhoto == nil)
 
-                Button("XPan 24:65 竖构图") {
+                Button(viewModel.l10n.menuXPanVertical) {
                     viewModel.setPreset(.xpanVertical)
                 }
                 .keyboardShortcut("2", modifiers: .command)
                 .disabled(viewModel.currentPhoto == nil)
 
-                Button("自由比例") {
+                Button(viewModel.l10n.menuFreeRatio) {
                     viewModel.setPreset(.free)
                 }
                 .keyboardShortcut("0", modifiers: .command)
@@ -96,29 +96,45 @@ struct XPanCropApp: App {
 
                 Divider()
 
-                Button("居中对齐裁切框") {
+                Button(viewModel.l10n.menuCenterCrop) {
                     viewModel.centerCrop()
                 }
                 .disabled(viewModel.currentPhoto == nil)
 
-                Button("重置当前裁切") {
+                Button(viewModel.l10n.menuResetCrop) {
                     viewModel.resetCurrentPhoto()
                 }
                 .disabled(viewModel.currentPhoto == nil)
 
                 Divider()
 
-                Button("上一张照片") {
+                Button(viewModel.l10n.menuPrevPhoto) {
                     viewModel.selectPreviousPhoto()
                 }
                 .keyboardShortcut("[", modifiers: .command)
                 .disabled(viewModel.photos.count <= 1)
 
-                Button("下一张照片") {
+                Button(viewModel.l10n.menuNextPhoto) {
                     viewModel.selectNextPhoto()
                 }
                 .keyboardShortcut("]", modifiers: .command)
                 .disabled(viewModel.photos.count <= 1)
+
+                Divider()
+
+                Menu(viewModel.l10n.menuLanguage) {
+                    ForEach(AppLanguage.allCases) { lang in
+                        Button {
+                            viewModel.language = lang
+                        } label: {
+                            if viewModel.language == lang {
+                                Label(lang.menuLabel, systemImage: "checkmark")
+                            } else {
+                                Text(lang.menuLabel)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

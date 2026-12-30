@@ -6,17 +6,17 @@ struct InspectorPanel: View {
     @Binding var cropState: CropState
 
     private let accentColor = Color(red: 0.95, green: 0.68, blue: 0.22)
+    private var l10n: L10n { viewModel.l10n }
+    private var lang: AppLanguage { viewModel.language }
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 18) {
                 // 1. Aspect Ratio Section
-                sectionHeader("画幅比例", badge: cropState.preset.badgeText)
+                sectionHeader(l10n.sectionAspectRatio, badge: cropState.preset.badgeText)
                 VStack(spacing: 8) {
-                    // Featured XPan 65:24 button
                     xpanFeaturedButton
 
-                    // Other ratio presets in a 2-column grid
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         ForEach(AspectRatioPreset.allCases.filter { $0 != .xpan }) { preset in
                             presetChip(preset)
@@ -27,21 +27,21 @@ struct InspectorPanel: View {
                 Divider().overlay(Color.white.opacity(0.08))
 
                 // 2. Crop Range & Position Controls
-                sectionHeader("裁切范围与构图")
+                sectionHeader(l10n.sectionCropAndComp)
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
-                        actionButton(icon: "arrow.up.left.and.arrow.down.right", title: "最大范围") {
+                        actionButton(icon: "arrow.up.left.and.arrow.down.right", title: l10n.maximizeCrop) {
                             viewModel.maximizeCrop()
                         }
-                        actionButton(icon: "viewfinder", title: "居中对齐") {
+                        actionButton(icon: "viewfinder", title: l10n.centerCrop) {
                             viewModel.centerCrop()
                         }
                     }
                     HStack(spacing: 8) {
-                        actionButton(icon: "minus.magnifyingglass", title: "缩小裁切框") {
+                        actionButton(icon: "minus.magnifyingglass", title: l10n.shrinkCrop) {
                             viewModel.scaleCrop(by: 0.9)
                         }
-                        actionButton(icon: "plus.magnifyingglass", title: "放大裁切框") {
+                        actionButton(icon: "plus.magnifyingglass", title: l10n.expandCrop) {
                             viewModel.scaleCrop(by: 1.11)
                         }
                     }
@@ -49,7 +49,7 @@ struct InspectorPanel: View {
                     // Straighten slider
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            Text("水平微调")
+                            Text(l10n.straighten)
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(.white.opacity(0.8))
                             Spacer()
@@ -57,7 +57,7 @@ struct InspectorPanel: View {
                                 .font(.system(size: 11.5, design: .monospaced))
                                 .foregroundStyle(abs(cropState.straightenDegrees) > 0.05 ? accentColor : .white.opacity(0.55))
                             if abs(cropState.straightenDegrees) > 0.05 {
-                                Button("归零") {
+                                Button(l10n.resetZero) {
                                     cropState.straightenDegrees = 0
                                 }
                                 .buttonStyle(.plain)
@@ -72,67 +72,67 @@ struct InspectorPanel: View {
 
                     // Rotate 90 & Flip
                     HStack(spacing: 8) {
-                        iconButton(icon: "rotate.left", help: "逆时针旋转 90° ([)") {
+                        iconButton(icon: "rotate.left", help: l10n.rotateCCWHelp) {
                             viewModel.rotateQuarterTurn(clockwise: false)
                         }
-                        iconButton(icon: "rotate.right", help: "顺时针旋转 90° (])") {
+                        iconButton(icon: "rotate.right", help: l10n.rotateCWHelp) {
                             viewModel.rotateQuarterTurn(clockwise: true)
                         }
                         iconButton(
                             icon: "arrow.left.and.right.righttriangle.left.righttriangle.right",
-                            help: "水平翻转",
+                            help: l10n.flipHorizontalHelp,
                             isActive: cropState.flipHorizontal
                         ) {
                             viewModel.toggleFlipHorizontal()
                         }
-                        iconButton(icon: "arrow.counterclockwise", help: "重置裁切与旋转 (R)") {
+                        iconButton(icon: "arrow.counterclockwise", help: l10n.resetAllHelp) {
                             viewModel.resetCurrentPhoto()
                         }
                     }
 
                     // Grid & Border style
                     HStack {
-                        Text("构图辅助线")
+                        Text(l10n.compositionGrid)
                             .font(.system(size: 12))
                             .foregroundStyle(.white.opacity(0.75))
                         Spacer()
                         Picker("", selection: $viewModel.gridMode) {
                             ForEach(GridOverlayMode.allCases) { mode in
-                                Text(mode.displayName).tag(mode)
+                                Text(mode.displayName(in: lang)).tag(mode)
                             }
                         }
                         .labelsHidden()
-                        .frame(width: 115)
+                        .frame(width: 126)
                     }
 
                     HStack {
-                        Text("画幅装裱边")
+                        Text(l10n.frameMatte)
                             .font(.system(size: 12))
                             .foregroundStyle(.white.opacity(0.75))
                         Spacer()
                         Picker("", selection: $cropState.borderStyle) {
                             ForEach(FrameBorderStyle.allCases) { style in
-                                Text(style.displayName).tag(style)
+                                Text(style.displayName(in: lang)).tag(style)
                             }
                         }
                         .labelsHidden()
-                        .frame(width: 115)
+                        .frame(width: 126)
                     }
                 }
 
                 Divider().overlay(Color.white.opacity(0.08))
 
                 // 3. Export Settings
-                sectionHeader("导出设置")
+                sectionHeader(l10n.sectionExportSettings)
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("输出格式")
+                        Text(l10n.outputFormat)
                             .font(.system(size: 12))
                             .foregroundStyle(.white.opacity(0.75))
                         Spacer()
                         Picker("", selection: $viewModel.exportOptions.format) {
                             ForEach(ExportFormat.allCases) { fmt in
-                                Text(fmt.displayName).tag(fmt)
+                                Text(fmt.displayName(in: lang)).tag(fmt)
                             }
                         }
                         .labelsHidden()
@@ -142,7 +142,7 @@ struct InspectorPanel: View {
                     if viewModel.exportOptions.format.supportsQuality {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text("压缩画质")
+                                Text(l10n.qualityLabel)
                                     .font(.system(size: 12))
                                     .foregroundStyle(.white.opacity(0.75))
                                 Spacer()
@@ -156,7 +156,7 @@ struct InspectorPanel: View {
                     }
 
                     Toggle(isOn: $viewModel.exportOptions.preserveMetadata) {
-                        Text("保留 EXIF 拍摄信息与色彩配置")
+                        Text(l10n.preserveMetadata)
                             .font(.system(size: 12))
                             .foregroundStyle(.white.opacity(0.8))
                     }
@@ -168,7 +168,7 @@ struct InspectorPanel: View {
                     } label: {
                         HStack {
                             Image(systemName: "square.and.arrow.up")
-                            Text("导出当前照片")
+                            Text(l10n.exportCurrentPhoto)
                                 .fontWeight(.semibold)
                         }
                         .frame(maxWidth: .infinity)
@@ -185,7 +185,7 @@ struct InspectorPanel: View {
                         } label: {
                             HStack {
                                 Image(systemName: "square.stack.3d.up")
-                                Text("批量导出全部 (\(viewModel.photos.count) 张)")
+                                Text(l10n.batchExportAll(viewModel.photos.count))
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
@@ -202,7 +202,7 @@ struct InspectorPanel: View {
             }
             .padding(16)
         }
-        .frame(width: 286)
+        .frame(width: 294)
         .background(Color(red: 0.095, green: 0.098, blue: 0.108))
     }
 
@@ -214,14 +214,13 @@ struct InspectorPanel: View {
             viewModel.setPreset(.xpan)
         } label: {
             HStack(spacing: 10) {
-                // Miniature 65:24 ratio frame icon
                 RoundedRectangle(cornerRadius: 2)
                     .strokeBorder(isSelected ? Color.black : accentColor, lineWidth: 1.5)
                     .frame(width: 30, height: 11)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("XPan 全景宽幅")
+                    Text(l10n.xpanTitle)
                         .font(.system(size: 13, weight: .semibold))
-                    Text("65:24  ·  Hasselblad 经典比例")
+                    Text(l10n.xpanSubtitle)
                         .font(.system(size: 10.5))
                         .opacity(isSelected ? 0.78 : 0.6)
                 }
@@ -253,15 +252,15 @@ struct InspectorPanel: View {
             viewModel.setPreset(preset)
         } label: {
             HStack {
-                Text(preset.displayName)
-                    .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
+                Text(preset.displayName(in: lang))
+                    .font(.system(size: 11.5, weight: isSelected ? .semibold : .regular))
                     .lineLimit(1)
                 Spacer(minLength: 2)
                 Text(preset.badgeText)
                     .font(.system(size: 10, design: .monospaced))
                     .opacity(0.65)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 9)
             .padding(.vertical, 7)
             .frame(maxWidth: .infinity)
             .background(
@@ -284,6 +283,7 @@ struct InspectorPanel: View {
                     .font(.system(size: 11))
                 Text(title)
                     .font(.system(size: 11.5, weight: .medium))
+                    .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
@@ -320,24 +320,24 @@ struct InspectorPanel: View {
         let mp = (outPx.width * outPx.height) / 1_000_000.0
 
         return VStack(alignment: .leading, spacing: 7) {
-            sectionHeader("照片与输出信息", badge: photo.metadata.formatLabel)
+            sectionHeader(l10n.sectionPhotoInfo, badge: photo.metadata.formatLabel)
 
-            infoRow("文件", value: photo.metadata.fileName)
-            infoRow("原图尺寸", value: "\(Int(origPx.width)) × \(Int(origPx.height)) px")
-            infoRow("裁切输出", value: "\(Int(outPx.width)) × \(Int(outPx.height)) px (\(String(format: "%.1f", mp)) MP)", highlight: true)
-            infoRow("文件大小", value: photo.metadata.formattedFileSize)
+            infoRow(l10n.infoFile, value: photo.metadata.fileName)
+            infoRow(l10n.infoOriginal, value: "\(Int(origPx.width)) × \(Int(origPx.height)) px")
+            infoRow(l10n.infoCropped, value: "\(Int(outPx.width)) × \(Int(outPx.height)) px (\(String(format: "%.1f", mp)) MP)", highlight: true)
+            infoRow(l10n.infoFileSize, value: photo.metadata.formattedFileSize)
 
             if let cs = photo.metadata.colorSpaceName {
-                infoRow("色彩空间", value: cs)
+                infoRow(l10n.infoColorSpace, value: cs)
             }
             if let cam = photo.metadata.cameraModel {
-                infoRow("相机", value: cam)
+                infoRow(l10n.infoCamera, value: cam)
             }
             if let lens = photo.metadata.lensModel {
-                infoRow("镜头", value: lens)
+                infoRow(l10n.infoLens, value: lens)
             }
             if let exp = photo.metadata.exposureSummary {
-                infoRow("曝光", value: exp)
+                infoRow(l10n.infoExposure, value: exp)
             }
         }
     }
@@ -347,7 +347,7 @@ struct InspectorPanel: View {
             Text(label)
                 .font(.system(size: 11))
                 .foregroundStyle(.white.opacity(0.45))
-                .frame(width: 52, alignment: .leading)
+                .frame(width: 58, alignment: .leading)
             Text(value)
                 .font(.system(size: 11.5, design: highlight ? .monospaced : .default))
                 .foregroundStyle(highlight ? accentColor : .white.opacity(0.82))
