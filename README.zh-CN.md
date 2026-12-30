@@ -7,6 +7,7 @@
 ---
 
 **XPanCrop** 是一款专为 macOS 摄影师打造的轻量级原生暗房裁切工具，基于 SwiftUI、AppKit、CoreImage 与 Apple 原生 RAW 解码引擎（`CIRAWFilter` / `ImageIO`）开发。致敬 Hasselblad XPan / Fujifilm TX-1 经典的 **`65:24`（`2.708:1`）** 宽幅胶片比例，支持 JPG、HEIC 及主流相机全分辨率 RAW 文件导入与流畅交互裁切。
+<img width="2440" height="1558" alt="CleanShot 2026-12-30 at 21 21 12@2x" src="https://github.com/user-attachments/assets/cf4eadbd-dd49-4078-a44c-db008d8a2d0d" />
 
 ## 核心功能
 
